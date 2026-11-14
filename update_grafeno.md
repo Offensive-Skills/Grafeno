@@ -73,11 +73,60 @@ git tag vX.Y.Z
 ### 6. Hacer push del commit y del tag
 
 ```bash
-git push
-git push --tags
+git push origin main
+git push origin vX.Y.Z
 ```
 
+Sube el tag de forma explícita. Un `git push --tags` arrastraría también cualquier tag local antiguo que no quieras publicar.
+
 Al hacer push del tag, el workflow de GitHub Actions se lanza automáticamente.
+
+---
+
+## Formato de la Release
+
+Todas las releases publicadas usan el mismo formato, para que el historial sea consistente y fácil de leer.
+
+### Título
+
+```
+Grafeno vX.Y.Z - <resumen breve de la versión>
+```
+
+El resumen describe el foco principal en una línea. Ejemplos:
+
+- `Grafeno v2.3.0 - Autoactualización integrada y soporte Fedora`
+- `Grafeno v2.2.0 - Selector de idioma y mejora en la instalación de Docker`
+
+### Cuerpo
+
+```markdown
+<Una o dos frases que expliquen el foco de la versión.>
+
+## Novedades
+
+- ...
+
+## Correcciones
+
+- ...
+
+## Notas de actualización
+
+- ...
+```
+
+Reglas:
+
+- Escribe en español, en pasado y pensando en lo que percibe el usuario, no en el detalle interno de cada commit.
+- Un bullet por cambio relevante. No es necesario listar todos los commits.
+- Usa `Novedades` para funcionalidad nueva y `Correcciones` para fallos resueltos.
+- Usa `Notas de actualización` solo cuando el usuario deba saber algo antes o después de actualizar: plataformas sin autoactualización, requisitos nuevos, migraciones o clientes antiguos.
+- Omite cualquier sección que se quede vacía.
+- Las notas autogeneradas por `--generate-notes` son solo una referencia. El texto final del draft debe seguir este formato antes de publicar.
+- Menciona la plataforma o el paquete afectado cuando el cambio sea específico de Linux, macOS, `.deb`, `.rpm` o AppImage.
+
+La release [v2.3.0](https://github.com/Offensive-Skills/Grafeno/releases/tag/v2.3.0) es un ejemplo completo de este formato.
 
 ---
 
@@ -95,10 +144,10 @@ Al hacer push del tag, el workflow de GitHub Actions se lanza automáticamente.
    - Ejecuta `scripts/verifyUpdateMetadata.js`, que comprueba versión, ficheros, tamaños y `sha512` de `latest-linux.yml`, `latest-linux-arm64.yml` y `latest-mac.yml`.
    - Crea el borrador de Release si no existe y sube todos los assets con `gh release upload --clobber`.
    - Verifica contra la Release que los tres metadatos están subidos; si falta alguno, el workflow falla.
-6. La Release queda como **Draft**. No hace falta tocar los assets a mano: solo añadir notas si se desea y publicar.
+6. La Release queda como **Draft**. No toques los assets a mano: edita el título y el cuerpo siguiendo la sección [Formato de la Release](#formato-de-la-release) y publica.
 
 > ![Note] Draft Release
-> No se sube directamente la release como pública, pero si pinchas dentro de las Releases de Grafeno, se puede ver que se ha creado la etiqueta como _Draft_ (Borrador), y que tiene todos los artefactos de macOS y Linux (x64 y arm64) y sus metadatos. Solo hay que darle a "Editar", añadir notas si es que lo deseamos, y publicar.
+> No se sube directamente la release como pública, pero si pinchas dentro de las Releases de Grafeno, se puede ver que se ha creado la etiqueta como _Draft_ (Borrador), y que tiene todos los artefactos de macOS y Linux (x64 y arm64) y sus metadatos. Solo hay que darle a "Editar", sustituir las notas autogeneradas por el formato indicado arriba y publicar.
 
 > **WARNING:** No reemplaces un binario de una Release a mano sin regenerar y volver a subir su `latest*.yml`. El yml incluye `sha512` y `size` del binario; si no coinciden, `electron-updater` rechaza la actualización. Si tienes que rehacer un paquete, vuelve a lanzar el workflow del tag o sube también el yml generado por `electron-builder` para ese binario.
 
