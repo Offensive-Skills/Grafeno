@@ -77,14 +77,6 @@ async function getWarningNotification() {
 }
 
 /**
- * Verifica el token.
- * @param {object} params - { token }
- */
-async function checkToken({ token }) {
-  return postRequest('/check_token', { token });
-}
-
-/**
  * Obtiene los retos asociados a un módulo.
  * @param {object} params - { token, moduleID }
  */
@@ -175,7 +167,6 @@ window.api = {
   getCompose,
   getSeasonalChallenge,
   getWarningNotification,
-  checkToken,
   getChallengesModules,
   submitChallenge,
   getCourses,
